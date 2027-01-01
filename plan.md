@@ -39,7 +39,7 @@ Target: macOS 26.0.1, Apple silicon, Swift 6.2.1, Command Line Tools only.
 ## Phase 3: Controls
 
 - [x] Small settings window, created only when opened
-- [x] Menu: enable/disable, pack, volume, preview, launch at login, quit
+- [x] Menu: enable/disable, pack, volume, launch at login, settings, quit (import, delete and preview are in the window)
 - [x] Saved settings
 - [x] Stop audio after 30 seconds idle
 - [x] Recover after sleep and audio device changes

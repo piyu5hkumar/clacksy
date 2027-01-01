@@ -55,10 +55,6 @@ final class AppModel {
         listener.resume()
     }
 
-    func preview() {
-        sound.preview()
-    }
-
     func preview(_ id: String?) {
         if id == selectedPack {
             sound.preview()

@@ -44,7 +44,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         enabled.state = model.enabled ? .on : .off
         menu.addItem(enabled)
         menu.addItem(volumeItem())
-        menu.addItem(item("Preview Sound", #selector(preview)))
         menu.addItem(.separator())
 
         let packs = PackStore.list()
@@ -57,19 +56,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             entry.state = model.selectedPack == pack.folder.lastPathComponent ? .on : .off
             menu.addItem(entry)
         }
-        menu.addItem(item("Import Pack…", #selector(importPack)))
-        if !packs.isEmpty {
-            let submenu = NSMenu()
-            for pack in packs {
-                let entry = item(pack.name, #selector(deletePack(_:)))
-                entry.representedObject = pack.folder
-                submenu.addItem(entry)
-            }
-            let parent = NSMenuItem(title: "Delete Pack", action: nil, keyEquivalent: "")
-            parent.submenu = submenu
-            menu.addItem(parent)
-        }
-
         menu.addItem(.separator())
         let login = item("Launch at Login", #selector(toggleLogin))
         login.state = model.launchAtLogin ? .on : .off
@@ -87,9 +73,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func volumeItem() -> NSMenuItem {
         let view = NSView(frame: NSRect(x: 0, y: 0, width: 220, height: 28))
         let label = NSTextField(labelWithString: "Volume")
-        label.frame = NSRect(x: 14, y: 6, width: 55, height: 16)
+        label.frame = NSRect(x: 21, y: 6, width: 58, height: 16)
         let slider = NSSlider(value: Double(model.volume), minValue: 0, maxValue: 1, target: self, action: #selector(changeVolume(_:)))
-        slider.frame = NSRect(x: 76, y: 3, width: 130, height: 22)
+        slider.frame = NSRect(x: 84, y: 3, width: 120, height: 22)
+        view.autoresizingMask = [.width]
+        slider.autoresizingMask = [.width]
         view.addSubview(label)
         view.addSubview(slider)
         let item = NSMenuItem()
@@ -127,8 +115,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func toggleEnabled() { model.enabled.toggle() }
     @objc private func changeVolume(_ sender: NSSlider) { model.volume = sender.floatValue }
-    @objc private func preview() { model.preview() }
-    @objc private func importPack() { model.importPack() }
     @objc private func toggleLogin() { model.toggleLaunchAtLogin() }
     @objc private func allowMonitoring() { model.explainPermission() }
     @objc private func willSleep() { model.sleep() }
@@ -136,10 +122,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func selectPack(_ sender: NSMenuItem) {
         model.selectPack(sender.representedObject as? String)
-    }
-
-    @objc private func deletePack(_ sender: NSMenuItem) {
-        guard let folder = sender.representedObject as? URL else { return }
-        model.deletePack(PackEntry(folder: folder, name: sender.title))
     }
 }
