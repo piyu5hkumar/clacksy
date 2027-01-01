@@ -1,0 +1,84 @@
+# Clacksy
+
+A small macOS menu bar app that plays mechanical keyboard sounds as you type, in any app.
+
+> **Status:** phase 1 works (key sounds with one fallback click). The remaining features below are not built yet.
+
+## Why
+
+Any app that reacts to your typing needs permission to see key presses. Clacksy aims to be small enough that you can read the code and check what it does before granting that.
+
+## Planned features
+
+- Sounds on key presses across all apps
+- Import Mechvibes sound packs (zip)
+- Pick a pack by its own name, with one simple fallback sound when none is imported
+- Volume, preview and enable/disable
+- Launch at login
+- Menu bar icon and one small settings window
+
+Modifier keys and held-key repeats stay silent.
+
+## Privacy
+
+- The key listener is listen-only, so it cannot block or change typing.
+- The key code is read only to choose a sound. It is never saved or sent.
+- No network code, telemetry or automatic updates.
+- Needs the Input Monitoring permission, not Accessibility.
+
+## Design
+
+Swift and AppKit, with no third-party dependencies planned. Sounds are loaded into memory once and played through a single reused audio engine, which stops when you are not typing.
+
+## Requirements
+
+- Apple silicon Mac
+- macOS 26
+- Apple Command Line Tools (`xcode-select --install`)
+
+No paid Apple Developer account is needed.
+
+## Sound packs
+
+Download a pack from [Mechvibes](https://mechvibes.com/) and import it from the app. Packs are not included in this repository, and each has its own license. Some packs that use OGG audio may not work at first.
+
+## Limitations
+
+- Password fields usually block key listening, so typing there is silent.
+- Bluetooth audio adds noticeable delay.
+
+## Roadmap
+
+1. Key detection and a single sound
+2. Sound pack import and selection
+3. Settings window and menu controls
+4. CPU and RAM measurements
+
+## Build
+
+### One-time: create a signing certificate
+
+This keeps the Input Monitoring permission across rebuilds.
+
+1. Open Keychain Access (search for it in Spotlight).
+2. Choose **Keychain Access → Certificate Assistant → Create a Certificate**.
+3. Name: `Clacksy Dev`. Identity type: **Self Signed Root**. Certificate type: **Code Signing**.
+4. Click **Create**.
+
+### Build and run
+
+```
+bash build.sh
+open build/Clacksy.app
+```
+
+If macOS asks whether `codesign` may use the key, choose **Always Allow**.
+
+### Important
+
+- **Create the certificate before granting permission.** If `build.sh` warns that `Clacksy Dev` was not found, the permission will reset after every rebuild. Check the exact name with `security find-identity -p codesigning`.
+- **If you already allowed a build without the certificate:** quit Clacksy, rebuild, then remove Clacksy from System Settings → Privacy & Security → Input Monitoring with the **−** button and allow it again.
+- **Quit and reopen Clacksy** after allowing Input Monitoring.
+- **Your Mac may not sleep while Clacksy is open.** The audio engine currently runs all the time, so quit it when you are done. This is planned to be fixed in phase 3.
+- **Already have an Apple Development certificate?** You can use it instead of creating `Clacksy Dev`: run `CLACKSY_IDENTITY="Apple Development" bash build.sh && open build/Clacksy.app`. Use the same certificate every time, or the permission will reset.
+- **`Permission denied` from `./build.sh`?** Run `bash build.sh` instead.
