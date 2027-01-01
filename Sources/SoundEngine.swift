@@ -1,13 +1,23 @@
 import AVFoundation
 
 final class SoundEngine {
+    private static let idleLimit: TimeInterval = 30
+
     private let engine = AVAudioEngine()
     private let players = (0..<12).map { _ in AVAudioPlayerNode() }
     private let click: AVAudioPCMBuffer
     private var nextPlayer = 0
     private var observer: NSObjectProtocol?
+    private var idleTimer: Timer?
+    private var lastPlay: TimeInterval = 0
+
     var pack: SoundPack? {
         didSet { players.forEach { $0.stop() } }
+    }
+
+    var volume: Float {
+        get { engine.mainMixerNode.outputVolume }
+        set { engine.mainMixerNode.outputVolume = newValue }
     }
 
     init() {
@@ -19,34 +29,77 @@ final class SoundEngine {
         }
         observer = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
-        ) { [weak self] _ in self?.start() }
-        start()
+        ) { [weak self] _ in self?.stop() }
     }
 
     func play(_ code: UInt16, isDown: Bool) {
-        let buffer: AVAudioPCMBuffer?
         if let pack {
-            buffer = pack.buffer(for: code, isDown: isDown)
-        } else {
-            buffer = isDown && !KeyMap.isModifier(code) ? click : nil
+            if let buffer = pack.buffer(for: code, isDown: isDown) { schedule(buffer) }
+        } else if isDown && !KeyMap.isModifier(code) {
+            schedule(click)
         }
-        guard let buffer else { return }
-        if !engine.isRunning { start() }
+    }
+
+    func preview() {
+        preview(pack)
+    }
+
+    func preview(_ pack: SoundPack?) {
+        var buffers = Array(repeating: click, count: 5)
+        if let pack {
+            buffers = [0, 1, 2, 49, 36].compactMap { pack.buffer(for: $0, isDown: true) }
+            if buffers.isEmpty {
+                buffers = Array(pack.keys.values.compactMap { $0.down.first }.prefix(5))
+            }
+        }
+        for (index, buffer) in buffers.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.18) { [weak self] in
+                self?.schedule(buffer)
+            }
+        }
+    }
+
+    func start() {
+        guard !engine.isRunning else { return }
+        players.forEach { $0.stop() }
+        do {
+            try engine.start()
+            lastPlay = ProcessInfo.processInfo.systemUptime
+            checkIdle(after: SoundEngine.idleLimit)
+        } catch {
+            NSLog("Clacksy: audio engine failed to start: \(error.localizedDescription)")
+        }
+    }
+
+    func stop() {
+        idleTimer?.invalidate()
+        idleTimer = nil
+        players.forEach { $0.stop() }
+        engine.stop()
+    }
+
+    private func schedule(_ buffer: AVAudioPCMBuffer) {
+        start()
         guard engine.isRunning else { return }
+        lastPlay = ProcessInfo.processInfo.systemUptime
         let player = players[nextPlayer]
         nextPlayer = (nextPlayer + 1) % players.count
         player.scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
         if !player.isPlaying { player.play() }
     }
 
-    private func start() {
-        guard !engine.isRunning else { return }
-        players.forEach { $0.stop() }
-        do {
-            try engine.start()
-        } catch {
-            NSLog("Clacksy: audio engine failed to start: \(error.localizedDescription)")
+    private func checkIdle(after delay: TimeInterval) {
+        idleTimer?.invalidate()
+        idleTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
+            guard let self else { return }
+            let idle = ProcessInfo.processInfo.systemUptime - self.lastPlay
+            if idle >= SoundEngine.idleLimit {
+                self.stop()
+            } else {
+                self.checkIdle(after: SoundEngine.idleLimit - idle)
+            }
         }
+        idleTimer?.tolerance = 2
     }
 
     private static func makeClick(_ format: AVAudioFormat) -> AVAudioPCMBuffer {

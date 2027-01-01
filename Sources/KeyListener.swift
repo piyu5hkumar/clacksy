@@ -17,6 +17,14 @@ final class KeyListener {
 
     var isRunning: Bool { tap != nil }
 
+    var isPaused = false {
+        didSet { if let tap { CGEvent.tapEnable(tap: tap, enable: !isPaused) } }
+    }
+
+    func resume() {
+        if let tap { CGEvent.tapEnable(tap: tap, enable: !isPaused) }
+    }
+
     func start() {
         guard tap == nil, KeyListener.hasPermission else { return }
 
@@ -41,13 +49,13 @@ final class KeyListener {
 
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, port, 0)
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
-        CGEvent.tapEnable(tap: port, enable: true)
+        CGEvent.tapEnable(tap: port, enable: !isPaused)
         tap = port
     }
 
     private func handle(_ type: CGEventType, _ event: CGEvent) {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            resume()
             return
         }
         let code = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))

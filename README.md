@@ -79,8 +79,29 @@ If macOS asks whether `codesign` may use the key, choose **Always Allow**.
 - **Create the certificate before granting permission.** If `build.sh` warns that `Clacksy Dev` was not found, the permission will reset after every rebuild. Check the exact name with `security find-identity -p codesigning`.
 - **If you already allowed a build without the certificate:** quit Clacksy, rebuild, then remove Clacksy from System Settings → Privacy & Security → Input Monitoring with the **−** button and allow it again.
 - **Quit and reopen Clacksy** after allowing Input Monitoring.
-- **Your Mac may not sleep while Clacksy is open.** The audio engine currently runs all the time, so quit it when you are done. This is planned to be fixed in phase 3.
 - **Already have an Apple Development certificate?** You can use it instead of creating `Clacksy Dev`: run `CLACKSY_IDENTITY="Apple Development" bash build.sh && open build/Clacksy.app`. Use the same certificate every time, or the permission will reset.
 - **`Permission denied` from `./build.sh`?** Run `bash build.sh` instead.
 - **Release sounds:** if a pack defines a sound for releasing a key, it plays too.
 - **A pack fails to import with an audio error?** macOS may not be able to read its audio format.
+
+## Install
+
+```
+CLACKSY_IDENTITY="Apple Development" bash build.sh install
+open /Applications/Clacksy.app
+```
+
+Leave out `CLACKSY_IDENTITY=...` if you use the `Clacksy Dev` certificate. Turn on **Launch at Login** from the installed copy.
+
+## Settings and behaviour
+
+- Opening the app shows the settings window. Closing it leaves Clacksy running in the menu bar.
+- Audio stops after 30 seconds without typing, so the first key after a pause may sound slightly late.
+
+## Uninstall
+
+1. Turn off **Launch at Login**, then quit Clacksy.
+2. Move `/Applications/Clacksy.app` to the Trash.
+3. Delete `~/Library/Application Support/Clacksy` (imported packs).
+4. Remove Clacksy from System Settings → Privacy & Security → Input Monitoring.
+5. Optional: delete `~/Library/Preferences/com.piyu5hkumar.clacksy.plist` (saved settings).
