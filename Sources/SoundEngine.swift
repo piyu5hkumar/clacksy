@@ -2,13 +2,16 @@ import AVFoundation
 
 final class SoundEngine {
     private let engine = AVAudioEngine()
-    private let players = (0..<8).map { _ in AVAudioPlayerNode() }
+    private let players = (0..<12).map { _ in AVAudioPlayerNode() }
     private let click: AVAudioPCMBuffer
     private var nextPlayer = 0
     private var observer: NSObjectProtocol?
+    var pack: SoundPack? {
+        didSet { players.forEach { $0.stop() } }
+    }
 
     init() {
-        let format = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2)!
+        let format = SoundPack.format
         click = SoundEngine.makeClick(format)
         for player in players {
             engine.attach(player)
@@ -20,12 +23,19 @@ final class SoundEngine {
         start()
     }
 
-    func play() {
+    func play(_ code: UInt16, isDown: Bool) {
+        let buffer: AVAudioPCMBuffer?
+        if let pack {
+            buffer = pack.buffer(for: code, isDown: isDown)
+        } else {
+            buffer = isDown && !KeyMap.isModifier(code) ? click : nil
+        }
+        guard let buffer else { return }
         if !engine.isRunning { start() }
         guard engine.isRunning else { return }
         let player = players[nextPlayer]
         nextPlayer = (nextPlayer + 1) % players.count
-        player.scheduleBuffer(click, at: nil, options: .interrupts, completionHandler: nil)
+        player.scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
         if !player.isPlaying { player.play() }
     }
 

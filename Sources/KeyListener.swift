@@ -3,10 +3,10 @@ import Foundation
 
 final class KeyListener {
     private var tap: CFMachPort?
-    private let onKeyDown: () -> Void
+    private let onKey: (UInt16, Bool) -> Void
 
-    init(onKeyDown: @escaping () -> Void) {
-        self.onKeyDown = onKeyDown
+    init(onKey: @escaping (UInt16, Bool) -> Void) {
+        self.onKey = onKey
     }
 
     static var hasPermission: Bool { CGPreflightListenEventAccess() }
@@ -20,6 +20,9 @@ final class KeyListener {
     func start() {
         guard tap == nil, KeyListener.hasPermission else { return }
 
+        let types: [CGEventType] = [.keyDown, .keyUp, .flagsChanged]
+        let mask = types.reduce(CGEventMask(0)) { $0 | CGEventMask(1 << $1.rawValue) }
+
         let callback: CGEventTapCallBack = { _, type, event, context in
             if let context {
                 Unmanaged<KeyListener>.fromOpaque(context).takeUnretainedValue().handle(type, event)
@@ -31,7 +34,7 @@ final class KeyListener {
             tap: .cgSessionEventTap,
             place: .tailAppendEventTap,
             options: .listenOnly,
-            eventsOfInterest: CGEventMask(1 << CGEventType.keyDown.rawValue),
+            eventsOfInterest: mask,
             callback: callback,
             userInfo: Unmanaged.passUnretained(self).toOpaque()
         ) else { return }
@@ -47,8 +50,20 @@ final class KeyListener {
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return
         }
-        guard type == .keyDown,
-              event.getIntegerValueField(.keyboardEventAutorepeat) == 0 else { return }
-        onKeyDown()
+        let code = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
+        switch type {
+        case .keyDown:
+            if event.getIntegerValueField(.keyboardEventAutorepeat) == 0 { onKey(code, true) }
+        case .keyUp:
+            onKey(code, false)
+        case .flagsChanged:
+            if code == KeyMap.capsLock {
+                onKey(code, true)
+            } else if let flag = KeyMap.modifierFlags[code] {
+                onKey(code, event.flags.rawValue & flag != 0)
+            }
+        default:
+            break
+        }
     }
 }

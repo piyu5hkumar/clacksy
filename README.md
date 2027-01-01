@@ -2,7 +2,7 @@
 
 A small macOS menu bar app that plays mechanical keyboard sounds as you type, in any app.
 
-> **Status:** phase 1 works (key sounds with one fallback click). The remaining features below are not built yet.
+> **Status:** phases 1 and 2 work (key sounds and Mechvibes pack import). The settings window, volume, preview, enable/disable and launch at login are not built yet.
 
 ## Why
 
@@ -11,13 +11,13 @@ Any app that reacts to your typing needs permission to see key presses. Clacksy 
 ## Planned features
 
 - Sounds on key presses across all apps
-- Import Mechvibes sound packs (zip)
+- Import Mechvibes sound packs (zip) and delete them from the app
 - Pick a pack by its own name, with one simple fallback sound when none is imported
 - Volume, preview and enable/disable
 - Launch at login
 - Menu bar icon and one small settings window
 
-Modifier keys and held-key repeats stay silent.
+Held-key repeats stay silent. Modifier keys play a sound on press if the pack has one for them, and keys with no sound in the pack stay silent.
 
 ## Privacy
 
@@ -40,7 +40,7 @@ No paid Apple Developer account is needed.
 
 ## Sound packs
 
-Download a pack from [Mechvibes](https://mechvibes.com/) and import it from the app. Packs are not included in this repository, and each has its own license. Some packs that use OGG audio may not work at first.
+Download a pack from [Mechvibes](https://mechvibes.com/) and import it from the app. Packs are not included in this repository, and each has its own license. A tested OGG pack works.
 
 ## Limitations
 
@@ -82,3 +82,5 @@ If macOS asks whether `codesign` may use the key, choose **Always Allow**.
 - **Your Mac may not sleep while Clacksy is open.** The audio engine currently runs all the time, so quit it when you are done. This is planned to be fixed in phase 3.
 - **Already have an Apple Development certificate?** You can use it instead of creating `Clacksy Dev`: run `CLACKSY_IDENTITY="Apple Development" bash build.sh && open build/Clacksy.app`. Use the same certificate every time, or the permission will reset.
 - **`Permission denied` from `./build.sh`?** Run `bash build.sh` instead.
+- **Release sounds:** if a pack defines a sound for releasing a key, it plays too.
+- **A pack fails to import with an audio error?** macOS may not be able to read its audio format.

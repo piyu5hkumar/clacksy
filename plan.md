@@ -25,11 +25,14 @@ Target: macOS 26.0.1, Apple silicon, Swift 6.2.1, Command Line Tools only.
 
 ## Phase 2: Sound packs
 
-- [ ] Import a Mechvibes pack zip
-- [ ] Read old and new config formats
-- [ ] Map key codes to sounds
-- [ ] List packs by name and remember the selection
-- [ ] Check OGG support and decide how to handle it
+- [x] Import a Mechvibes pack zip
+- [x] Read old and new config formats
+- [x] Map key codes to sounds
+- [x] List packs by name and remember the selection
+- [x] Delete a pack from the menu, with confirmation (moves it to Trash)
+- [x] Modifier keys play on press if the pack has a sound for them
+- [x] Keys with no sound in the pack stay silent
+- [x] Check OGG support (a tested OGG pack works, no extra decoder needed)
 
 **Done when:** the WOB Rainy 75 PRO pack imports and plays, and fast typing has no glitches.
 
