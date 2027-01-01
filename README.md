@@ -2,13 +2,13 @@
 
 A small macOS menu bar app that plays mechanical keyboard sounds as you type, in any app.
 
-> **Status:** phases 1 and 2 work (key sounds and Mechvibes pack import). The settings window, volume, preview, enable/disable and launch at login are not built yet.
+> **Status:** working. All four planned phases are complete.
 
 ## Why
 
 Any app that reacts to your typing needs permission to see key presses. Clacksy aims to be small enough that you can read the code and check what it does before granting that.
 
-## Planned features
+## Features
 
 - Sounds on key presses across all apps
 - Import Mechvibes sound packs (zip) and delete them from the app
@@ -105,3 +105,14 @@ Leave out `CLACKSY_IDENTITY=...` if you use the `Clacksy Dev` certificate. Turn 
 3. Delete `~/Library/Application Support/Clacksy` (imported packs).
 4. Remove Clacksy from System Settings → Privacy & Security → Input Monitoring.
 5. Optional: delete `~/Library/Preferences/com.piyu5hkumar.clacksy.plist` (saved settings).
+
+## Performance
+
+Measured with `bash measure.sh` on an Apple silicon Mac running macOS 26.0.1.
+
+| State | CPU average | CPU peak | Memory |
+|---|---|---|---|
+| Idle, window closed | 0.00% | 0.0% | 30 MB |
+| Typing | 0.77% | 1.5% | 31 MB |
+
+App size: 1.3 MB, mostly the app icon.

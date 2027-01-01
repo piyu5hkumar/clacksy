@@ -38,19 +38,19 @@ Target: macOS 26.0.1, Apple silicon, Swift 6.2.1, Command Line Tools only.
 
 ## Phase 3: Controls
 
-- [ ] Small settings window, created only when opened
-- [ ] Menu: enable/disable, pack, volume, preview, launch at login, quit
-- [ ] Saved settings
-- [ ] Stop audio after 30 seconds idle
-- [ ] Recover after sleep and audio device changes
+- [x] Small settings window, created only when opened
+- [x] Menu: enable/disable, pack, volume, preview, launch at login, quit
+- [x] Saved settings
+- [x] Stop audio after 30 seconds idle
+- [x] Recover after sleep and audio device changes
 
 **Done when:** every control works and settings survive a restart.
 
 ## Phase 4: Measure and finish
 
-- [ ] CPU and RAM while idle and while typing
-- [ ] App size
-- [ ] Fix anything that looks high
-- [ ] Update README with results and uninstall steps
+- [x] CPU and RAM while idle and while typing
+- [x] App size
+- [x] Fix anything that looks high (nothing needed fixing)
+- [x] Update README with results and uninstall steps
 
 **Done when:** idle CPU is close to zero and the measurements are written down.
